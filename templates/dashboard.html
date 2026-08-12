@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — TaskFlowPro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+            --sidebar-bg: #111827;
+            --sidebar-width: 260px;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: #1f2937;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            color: #9ca3af;
+            display: flex;
+            flex-direction: column;
+            z-index: 1040;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar .brand {
+            color: #fff;
+            font-weight: 800;
+            font-size: 1.4rem;
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .sidebar .brand span {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar .nav-link {
+            color: #9ca3af;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+            transition: all 0.15s ease;
+        }
+
+        .sidebar .nav-link i {
+            margin-right: 0.75rem;
+            width: 1.25rem;
+            text-align: center;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.06);
+            border-left-color: var(--primary);
+        }
+
+        .sidebar .nav-link.active {
+            background: linear-gradient(90deg, rgba(79, 70, 229, 0.25), transparent);
+        }
+
+        .sidebar .user-card {
+            margin-top: auto;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .sidebar .user-card .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gradient);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        /* Main content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        /* Topbar */
+        .topbar {
+            background: #fff;
+            border-radius: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .topbar .page-title {
+            font-weight: 700;
+            font-size: 1.25rem;
+            margin: 0;
+        }
+
+        .btn-gradient {
+            background: var(--gradient);
+            color: #fff;
+            border: none;
+            font-weight: 600;
+            border-radius: 0.6rem;
+            padding: 0.6rem 1.25rem;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);
+            color: #fff;
+        }
+
+        /* Stat cards */
+        .stat-card {
+            border: none;
+            border-radius: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            height: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(79, 70, 229, 0.12);
+        }
+
+        .stat-card .card-body {
+            padding: 1.5rem;
+        }
+
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: #fff;
+        }
+
+        .stat-value {
+            font-size: 1.9rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .welcome-banner {
+            background: var(--gradient);
+            color: #fff;
+            border-radius: 1rem;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-banner::after {
+            content: '';
+            position: absolute;
+            top: -60%;
+            right: -10%;
+            width: 320px;
+            height: 320px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        .welcome-banner h1 {
+            font-weight: 800;
+        }
+
+        /* Overview / detail cards */
+        .overview-card {
+            border: none;
+            border-radius: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            height: 100%;
+        }
+
+        .overview-card .card-header {
+            background: #fff;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 1.25rem 1.5rem;
+            font-weight: 700;
+        }
+
+        .overview-card .card-body {
+            padding: 1.5rem;
+        }
+
+        .progress-custom {
+            height: 0.9rem;
+            border-radius: 999px;
+            background: #eef2ff;
+        }
+
+        .progress-custom .progress-bar {
+            background: var(--gradient);
+            border-radius: 999px;
+        }
+
+        .deadline-item,
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .deadline-item:last-child,
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .list-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            color: #fff;
+        }
+
+        .list-title {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 0.95rem;
+        }
+
+        .list-sub {
+            color: #6b7280;
+            font-size: 0.8rem;
+        }
+
+        .empty-small {
+            color: #9ca3af;
+            font-size: 0.9rem;
+            padding: 0.5rem 0;
+        }
+
+        .sidebar-toggle {
+            display: none;
+        }
+
+        @media (max-width: 991px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .sidebar-toggle {
+                display: inline-flex;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <a href="{% url 'dashboard' %}" class="brand text-decoration-none"><i class="bi bi-kanban me-2"></i><span>TaskFlowPro</span></a>
+
+        <nav class="nav flex-column mt-3">
+            <a class="nav-link active" href="{% url 'dashboard' %}">
+                <i class="bi bi-columns-gap"></i> Dashboard
+            </a>
+            <a class="nav-link" href="{% url 'project_create' %}">
+                <i class="bi bi-folder-plus"></i> Create Project
+            </a>
+            <a class="nav-link" href="{% url 'project_list' %}">
+                <i class="bi bi-folder"></i> Projects
+            </a>
+            <a class="nav-link" href="{% url 'task_list' %}">
+                <i class="bi bi-check2-square"></i> Tasks
+            </a>
+            <a class="nav-link" href="{% url 'notification_list' %}">
+                <i class="bi bi-bell"></i> Notifications
+                {% if unread_notifications_count %}
+                    <span class="badge rounded-pill text-bg-danger ms-auto">{{ unread_notifications_count }}</span>
+                {% endif %}
+            </a>
+            <a class="nav-link" href="{% url 'profile' %}">
+                <i class="bi bi-person"></i> Profile
+            </a>
+            <a class="nav-link" href="{% url 'settings' %}">
+                <i class="bi bi-gear"></i> Settings
+            </a>
+        </nav>
+
+        <div class="user-card">
+            <div class="d-flex align-items-center">
+                <div class="avatar me-2">{{ user.username|first|upper }}</div>
+                <div class="me-auto">
+                    <div class="text-white fw-semibold" style="font-size: 0.9rem;">{{ user.username }}</div>
+                    <div style="font-size: 0.75rem;">{{ user.email|default:"member" }}</div>
+                </div>
+                <a href="{% url 'logout' %}" class="text-secondary" title="Logout">
+                    <i class="bi bi-box-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Sidebar overlay for mobile -->
+    <div class="offcanvas-backdrop fade" id="sidebarOverlay" style="display:none; z-index:1030;"></div>
+
+    <!-- Main content -->
+    <main class="main-content">
+        <!-- Topbar -->
+        <div class="topbar mb-4">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-outline-secondary sidebar-toggle" id="sidebarToggle" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h1 class="page-title">Dashboard</h1>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'project_list' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-folder me-1"></i> View Projects
+                </a>
+                <a href="{% url 'project_create' %}" class="btn btn-gradient">
+                    <i class="bi bi-plus-lg me-1"></i> Create Project
+                </a>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Welcome banner -->
+        <div class="welcome-banner mb-4">
+            <div class="position-relative">
+                <p class="mb-1" style="opacity: 0.9;">Good day, and welcome back</p>
+                <h1 class="mb-1">Hello, {{ user.username }}! 👋</h1>
+                <p class="mb-0" style="opacity: 0.95;">Here's an overview of your projects and tasks.</p>
+            </div>
+        </div>
+
+        <!-- Stat cards -->
+        <div class="row g-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div>
+                                <div class="stat-value">{{ total_projects }}</div>
+                                <div class="stat-label">Total Projects</div>
+                            </div>
+                            <div class="stat-icon" style="background: #4f46e5;">
+                                <i class="bi bi-folder2-open"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div>
+                                <div class="stat-value">{{ total_tasks }}</div>
+                                <div class="stat-label">Total Tasks</div>
+                            </div>
+                            <div class="stat-icon" style="background: #7c3aed;">
+                                <i class="bi bi-list-task"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div>
+                                <div class="stat-value">{{ completed_tasks }}</div>
+                                <div class="stat-label">Completed Tasks</div>
+                            </div>
+                            <div class="stat-icon" style="background: #10b981;">
+                                <i class="bi bi-check-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div>
+                                <div class="stat-value">{{ pending_tasks }}</div>
+                                <div class="stat-label">Pending Tasks</div>
+                            </div>
+                            <div class="stat-icon" style="background: #f59e0b;">
+                                <i class="bi bi-hourglass-split"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Second row: In Progress, To Do, Overdue, Completion Progress -->
+        <div class="row g-4 mt-1">
+            <div class="col-sm-6 col-xl-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div>
+                                <div class="stat-value">{{ in_progress_tasks }}</div>
+                                <div class="stat-label">In Progress</div>
+                            </div>
+                            <div class="stat-icon" style="background: #3b82f6;">
+                                <i class="bi bi-arrow-repeat"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div>
+                                <div class="stat-value">{{ to_do_tasks }}</div>
+                                <div class="stat-label">To Do</div>
+                            </div>
+                            <div class="stat-icon" style="background: #6b7280;">
+                                <i class="bi bi-clipboard"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div>
+                                <div class="stat-value">{{ overdue_tasks }}</div>
+                                <div class="stat-label">Overdue</div>
+                            </div>
+                            <div class="stat-icon" style="background: #ef4444;">
+                                <i class="bi bi-exclamation-triangle"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div>
+                                <div class="stat-value">{{ completion_percentage }}%</div>
+                                <div class="stat-label">Completion</div>
+                            </div>
+                            <div class="stat-icon" style="background: #ec4899;">
+                                <i class="bi bi-graph-up-arrow"></i>
+                            </div>
+                        </div>
+                        <div class="progress progress-custom" role="progressbar"
+                             aria-valuenow="{{ completion_percentage }}"
+                             aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar" style="width: {{ completion_percentage }}%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming deadlines + Recent activity -->
+        <div class="row g-4 mt-1">
+            <div class="col-lg-6">
+                <div class="card overview-card">
+                    <div class="card-header">
+                        <i class="bi bi-calendar-event me-2 text-primary"></i>
+                        Upcoming Deadlines
+                    </div>
+                    <div class="card-body">
+                        {% if upcoming_deadlines %}
+                            {% for task in upcoming_deadlines %}
+                                <div class="deadline-item">
+                                    <div class="list-icon" style="background: #4f46e5;">
+                                        <i class="bi bi-calendar3"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <a href="{% url 'task_detail' task.pk %}" class="text-decoration-none list-title">
+                                            {{ task.title }}
+                                        </a>
+                                        <div class="list-sub">
+                                            {{ task.project.title }} · Due {{ task.due_date|date:"M d, Y" }}
+                                        </div>
+                                    </div>
+                                    <span class="badge rounded-pill text-bg-{{ task.status_colour }}">{{ task.get_status_display }}</span>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="empty-small">
+                                <i class="bi bi-check2-circle me-1"></i> No upcoming deadlines. You're all set!
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card overview-card">
+                    <div class="card-header">
+                        <i class="bi bi-activity me-2 text-primary"></i>
+                        Recent Activity
+                    </div>
+                    <div class="card-body">
+                        {% if recent_activity %}
+                            {% for task in recent_activity %}
+                                <div class="activity-item">
+                                    <div class="list-icon" style="background: #7c3aed;">
+                                        <i class="bi bi-check2-square"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <a href="{% url 'task_detail' task.pk %}" class="text-decoration-none list-title">
+                                            {{ task.title }}
+                                        </a>
+                                        <div class="list-sub">
+                                            {{ task.project.title }} · Updated {{ task.updated_at|timesince }} ago
+                                        </div>
+                                    </div>
+                                    <span class="badge rounded-pill text-bg-{{ task.priority_colour }}">{{ task.get_priority_display }}</span>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="empty-small">
+                                <i class="bi bi-inbox me-1"></i> No recent activity yet.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent projects -->
+        <div class="row g-4 mt-1">
+            <div class="col-12">
+                <div class="card overview-card">
+                    <div class="card-header">
+                        <i class="bi bi-folder me-2 text-primary"></i>
+                        Recent Projects
+                    </div>
+                    <div class="card-body">
+                        {% if recent_projects %}
+                            <div class="row g-3">
+                                {% for project in recent_projects %}
+                                    <div class="col-md-6 col-xl-4">
+                                        <div class="d-flex align-items-center gap-3 p-3 border rounded-3">
+                                            <div class="list-icon" style="background: #4f46e5;">
+                                                <i class="bi bi-folder2-open"></i>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <div class="list-title">{{ project.title }}</div>
+                                                <div class="list-sub">Created {{ project.created_at|date:"M d, Y" }}</div>
+                                            </div>
+                                            <a href="{% url 'project_list' %}" class="text-decoration-none" title="View Project">
+                                                <i class="bi bi-arrow-right-circle text-primary"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="empty-small">
+                                <i class="bi bi-folder me-1"></i> No projects yet. Create your first project to get started!
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const toggleBtn = document.getElementById('sidebarToggle');
+
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('show');
+            overlay.style.display = sidebar.classList.contains('show') ? 'block' : 'none';
+        });
+
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('show');
+            overlay.style.display = 'none';
+        });
+    </script>
+</body>
+</html>

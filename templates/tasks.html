@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks — TaskFlowPro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+            --sidebar-bg: #111827;
+            --sidebar-width: 260px;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: #1f2937;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            color: #9ca3af;
+            display: flex;
+            flex-direction: column;
+            z-index: 1040;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar .brand {
+            color: #fff;
+            font-weight: 800;
+            font-size: 1.4rem;
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .sidebar .brand span {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar .nav-link {
+            color: #9ca3af;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+            transition: all 0.15s ease;
+        }
+
+        .sidebar .nav-link i {
+            margin-right: 0.75rem;
+            width: 1.25rem;
+            text-align: center;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.06);
+            border-left-color: var(--primary);
+        }
+
+        .sidebar .nav-link.active {
+            background: linear-gradient(90deg, rgba(79, 70, 229, 0.25), transparent);
+        }
+
+        .sidebar .user-card {
+            margin-top: auto;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .sidebar .user-card .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gradient);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        /* Main content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        /* Topbar */
+        .topbar {
+            background: #fff;
+            border-radius: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .topbar .page-title {
+            font-weight: 700;
+            font-size: 1.25rem;
+            margin: 0;
+        }
+
+        .btn-gradient {
+            background: var(--gradient);
+            color: #fff;
+            border: none;
+            font-weight: 600;
+            border-radius: 0.6rem;
+            padding: 0.6rem 1.25rem;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);
+            color: #fff;
+        }
+
+        /* Task cards */
+        .task-card {
+            border: none;
+            border-radius: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .task-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(79, 70, 229, 0.15);
+        }
+
+        .task-card .card-header {
+            background: var(--gradient);
+            border: none;
+            padding: 1.25rem 1.5rem;
+        }
+
+        .task-card .card-header .task-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 0.75rem;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+
+        .task-card .card-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .task-card .card-body {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .task-description {
+            color: #4b5563;
+            flex-grow: 1;
+        }
+
+        .task-meta {
+            color: #6b7280;
+            font-size: 0.85rem;
+        }
+
+        .task-badge {
+            background: #eef2ff;
+            color: var(--primary-dark);
+            font-weight: 600;
+            border-radius: 999px;
+            padding: 0.3rem 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.85rem;
+        }
+
+        .task-card .card-footer {
+            background: #fff;
+            border-top: 1px solid #f1f5f9;
+            padding: 1rem 1.5rem;
+        }
+
+        /* Empty state */
+        .empty-state {
+            border: 2px dashed #cbd5e1;
+            border-radius: 1rem;
+            background: #fff;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .empty-state i {
+            font-size: 3.5rem;
+            color: #cbd5e1;
+        }
+
+        .sidebar-toggle {
+            display: none;
+        }
+
+        @media (max-width: 991px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .sidebar-toggle {
+                display: inline-flex;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <a href="{% url 'dashboard' %}" class="brand text-decoration-none"><i class="bi bi-kanban me-2"></i><span>TaskFlowPro</span></a>
+
+        <nav class="nav flex-column mt-3">
+            <a class="nav-link" href="{% url 'dashboard' %}">
+                <i class="bi bi-columns-gap"></i> Dashboard
+            </a>
+            <a class="nav-link" href="{% url 'project_list' %}">
+                <i class="bi bi-folder"></i> Projects
+            </a>
+            <a class="nav-link" href="{% url 'project_create' %}">
+                <i class="bi bi-folder-plus"></i> Create Project
+            </a>
+<a class="nav-link active" href="{% url 'task_list' %}">
+                <i class="bi bi-check2-square"></i> Tasks
+            </a>
+            <a class="nav-link" href="{% url 'notification_list' %}">
+                <i class="bi bi-bell"></i> Notifications
+                {% if unread_notifications_count %}
+                    <span class="badge rounded-pill text-bg-danger ms-auto">{{ unread_notifications_count }}</span>
+                {% endif %}
+            </a>
+<a class="nav-link" href="{% url 'profile' %}">
+                <i class="bi bi-person"></i> Profile
+            </a>
+<a class="nav-link" href="{% url 'settings' %}">
+                <i class="bi bi-gear"></i> Settings
+            </a>
+        </nav>
+
+        <div class="user-card">
+            <div class="d-flex align-items-center">
+                <div class="avatar me-2">{{ user.username|first|upper }}</div>
+                <div class="me-auto">
+                    <div class="text-white fw-semibold" style="font-size: 0.9rem;">{{ user.username }}</div>
+                    <div style="font-size: 0.75rem;">{{ user.email|default:"member" }}</div>
+                </div>
+                <a href="{% url 'logout' %}" class="text-secondary" title="Logout">
+                    <i class="bi bi-box-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Sidebar overlay for mobile -->
+    <div class="offcanvas-backdrop fade" id="sidebarOverlay" style="display:none; z-index:1030;"></div>
+
+    <!-- Main content -->
+    <main class="main-content">
+        <!-- Topbar -->
+        <div class="topbar mb-4">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-outline-secondary sidebar-toggle" id="sidebarToggle" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h1 class="page-title">Tasks</h1>
+            </div>
+            <a href="{% url 'project_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Back to Projects
+            </a>
+        </div>
+
+        <!-- Success / info messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+<!-- =========================
+             SEARCH & FILTERS
+        ========================= -->
+
+        <form method="get" action="{% url 'task_list' %}" class="card mb-4">
+            <div class="card-body">
+                <div class="row g-3 align-items-end">
+
+                    <!-- Search -->
+                    <div class="col-md-12 col-lg-4">
+                        <label for="filter-q" class="form-label fw-semibold small">
+                            <i class="bi bi-search me-1"></i> Search Tasks
+                        </label>
+                        <input
+                            type="text"
+                            id="filter-q"
+                            name="q"
+                            value="{{ filters.q }}"
+                            class="form-control"
+                            placeholder="Search by title or description..."
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <!-- Status -->
+                    <div class="col-sm-6 col-lg-2">
+                        <label for="filter-status" class="form-label fw-semibold small">
+                            Status
+                        </label>
+                        <select id="filter-status" name="status" class="form-select">
+                            <option value="">All</option>
+                            {% for value, label in status_choices %}
+                                <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Priority -->
+                    <div class="col-sm-6 col-lg-2">
+                        <label for="filter-priority" class="form-label fw-semibold small">
+                            Priority
+                        </label>
+                        <select id="filter-priority" name="priority" class="form-select">
+                            <option value="">All</option>
+                            {% for value, label in priority_choices %}
+                                <option value="{{ value }}" {% if filters.priority == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Project -->
+                    <div class="col-sm-6 col-lg-2">
+                        <label for="filter-project" class="form-label fw-semibold small">
+                            Project
+                        </label>
+                        <select id="filter-project" name="project" class="form-select">
+                            <option value="">All</option>
+                            {% for project in projects %}
+                                <option
+                                    value="{{ project.pk }}"
+                                    {% if filters.project == project.pk|stringformat:"s" %}selected{% endif %}
+                                >
+                                    {{ project.title }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Assigned to -->
+                    <div class="col-sm-6 col-lg-2">
+                        <label for="filter-assigned" class="form-label fw-semibold small">
+                            Assigned To
+                        </label>
+                        <select id="filter-assigned" name="assigned" class="form-select">
+                            <option value="">Everyone</option>
+                            <option value="unassigned" {% if filters.assigned == "unassigned" %}selected{% endif %}>
+                                Unassigned
+                            </option>
+                            {% for user in assignable_users %}
+                                <option
+                                    value="{{ user.pk }}"
+                                    {% if filters.assigned == user.pk|stringformat:"s" %}selected{% endif %}
+                                >
+                                    {{ user.username }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Due date from -->
+                    <div class="col-sm-6 col-lg-2">
+                        <label for="filter-due-from" class="form-label fw-semibold small">
+                            Due From
+                        </label>
+                        <input
+                            type="date"
+                            id="filter-due-from"
+                            name="due_from"
+                            value="{{ filters.due_from }}"
+                            class="form-control"
+                        >
+                    </div>
+
+                    <!-- Due date to -->
+                    <div class="col-sm-6 col-lg-2">
+                        <label for="filter-due-to" class="form-label fw-semibold small">
+                            Due To
+                        </label>
+                        <input
+                            type="date"
+                            id="filter-due-to"
+                            name="due_to"
+                            value="{{ filters.due_to }}"
+                            class="form-control"
+                        >
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="col-12 col-lg-auto d-flex gap-2">
+                        <button type="submit" class="btn btn-gradient flex-grow-1">
+                            <i class="bi bi-funnel me-1"></i> Apply Filters
+                        </button>
+                        <a href="{% url 'task_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-1"></i> Clear Filters
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </form>
+
+        <!-- Task grid -->
+        {% if tasks %}
+            <div class="row g-4">
+                {% for task in tasks %}
+                    <div class="col-sm-6 col-lg-4 col-xxl-3">
+                        <div class="card task-card">
+                            <div class="card-header text-white">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="task-icon">
+                                        <i class="bi bi-check2-square"></i>
+                                    </div>
+                                    <h5 class="card-title">
+                                        <a
+                                            href="{% url 'task_detail' task.pk %}"
+                                            class="text-decoration-none text-white"
+                                        >
+                                            {{ task.title }}
+                                        </a>
+                                    </h5>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <p class="task-description mb-3">
+                                    {{ task.description|default:"No description provided yet."|truncatechars:120 }}
+                                </p>
+                                <div class="d-flex flex-column gap-2 mt-auto">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div class="task-badge">
+                                            <i class="bi bi-folder"></i>
+                                            {{ task.project.title }}
+                                        </div>
+                                        <div class="task-badge">
+                                            <i class="bi bi-person"></i>
+                                            {{ task.assigned_to|default:"Unassigned" }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="task-meta">
+                                        <i class="bi bi-calendar3 me-1"></i>Due {{ task.due_date|date:"M d, Y"|default:"—" }}
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <span class="badge rounded-pill text-bg-{{ task.status_colour }}">{{ task.get_status_display }}</span>
+                                        <span class="badge rounded-pill text-bg-{{ task.priority_colour }}">{{ task.get_priority_display }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="bi bi-check2-square mb-3 d-inline-block"></i>
+                <h4 class="fw-bold">No Tasks Yet</h4>
+                <p class="text-muted mb-4">Tasks created within your projects will appear here.</p>
+                <a href="{% url 'project_list' %}" class="btn btn-gradient">
+                    <i class="bi bi-plus-lg me-1"></i> Go to Projects
+                </a>
+            </div>
+        {% endif %}
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const toggleBtn = document.getElementById('sidebarToggle');
+
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('show');
+            overlay.style.display = sidebar.classList.contains('show') ? 'block' : 'none';
+        });
+
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('show');
+            overlay.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
